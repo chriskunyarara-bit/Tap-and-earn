@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tap & Earn - Click to Earn Money</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #777;
+            font-size: 1.1em;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.balance {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.per-tap {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.total-taps {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .tap-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+            perspective: 1000px;
+        }
+
+        .tap-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+            transition: all 0.1s ease;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tap-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .tap-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .tap-text {
+            font-size: 1.2em;
+        }
+
+        .tap-icon {
+            font-size: 3em;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        #floatingNumbers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-number {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1.5em;
+            color: #f5576c;
+            animation: floatUp 2s ease-out forwards;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) translateX(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) translateX(20px) scale(0.8);
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+            background: #f0f0f0;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .tab-content h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .upgrade-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .upgrade-card.purchased {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .upgrade-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1em;
+        }
+
+        .upgrade-info p {
+            color: #777;
+            font-size: 0.85em;
+        }
+
+        .upgrade-cost {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-size: 0.9em;
+        }
+
+        .upgrade-cost:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upgrade-cost:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .achievements-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .achievement-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-card.unlocked {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            border-color: #ffb74d;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .achievement-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .achievement-card h4 {
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .achievement-card p {
+            font-size: 0.75em;
+            opacity: 0.8;
+        }
+
+        .stats-list {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-item span:first-child {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .stat-item span:last-child {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #ee5a52;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+
+            .tap-button {
+                width: 150px;
+                height: 150px;
+            }
+
+            .achievements-list {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Tap & Earn</h1>
+            <p>Click your way to riches!</p>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card balance">
+                <span class="stat-label">Balance</span>
+                <span class="stat-value" id="balance">$0.00</span>
+            </div>
+            <div class="stat-card per-tap">
+                <span class="stat-label">Per Tap</span>
+                <span class="stat-value" id="perTap">$0.01</span>
+            </div>
+            <div class="stat-card total-taps">
+                <span class="stat-label">Total Taps</span>
+                <span class="stat-value" id="totalTaps">0</span>
+            </div>
+        </div>
+
+        <div class="tap-container">
+            <button id="tapButton" class="tap-button">
+                <span class="tap-text">TAP ME!</span>
+                <span class="tap-icon">👆</span>
+            </button>
+        </div>
+
+        <div id="floatingNumbers"></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="upgrades">⬆️ Upgrades</button>
+            <button class="tab-btn" data-tab="achievements">🏆 Achievements</button>
+            <button class="tab-btn" data-tab="stats">📊 Stats</button>
+        </div>
+
+        <div id="upgrades" class="tab-content active">
+            <h2>Upgrades</h2>
+            <div id="upgradesList" class="upgrades-list"></div>
+        </div>
+
+        <div id="achievements" class="tab-content">
+            <h2>Achievements</h2>
+            <div id="achievementsList" class="achievements-list"></div>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2>Game Statistics</h2>
+            <div class="stats-list">
+                <div class="stat-item">
+                    <span>Total Earnings:</span>
+                    <span id="totalEarnings">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span>Total Taps:</span>
+                    <span id="statTotalTaps">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Average Per Tap:</span>
+                    <span id="averagePerTap">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span>Session Time:</span>
+                    <span id="sessionTime">0s</span>
+                </div>
+                <div class="stat-item">
+                    <span>Taps Per Second:</span>
+                    <span id="tapsPerSecond">0</span>
+                </div>
+                <button id="resetBtn" class="reset-btn">Reset Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            balance: 0,
+            perTap: 0.01,
+            totalTaps: 0,
+            sessionStartTime: Date.now(),
+            achievements: {},
+            upgrades: {}
+        };
+
+        const upgrades = [
+            {
+                id: 'better-fingers',
+                name: 'Better Fingers',
+                description: '+$0.005 per tap',
+                cost: 0.50,
+                effect: () => { gameState.perTap += 0.005; }
+            },
+            {
+                id: 'golden-touch',
+                name: 'Golden Touch',
+                description: '+$0.01 per tap',
+                cost: 2.00,
+                effect: () => { gameState.perTap += 0.01; }
+            },
+            {
+                id: 'divine-blessing',
+                name: 'Divine Blessing',
+                description: '+$0.05 per tap',
+                cost: 10.00,
+                effect: () => { gameState.perTap += 0.05; }
+            },
+            {
+                id: 'legendary-power',
+                name: 'Legendary Power',
+                description: '+$0.20 per tap',
+                cost: 50.00,
+                effect: () => { gameState.perTap += 0.20; }
+            },
+            {
+                id: 'god-mode',
+                name: 'God Mode',
+                description: '+$1.00 per tap',
+                cost: 250.00,
+                effect: () => { gameState.perTap += 1.00; }
+            }
+        ];
+
+        const achievements = [
+            {
+                id: 'first-tap',
+                name: 'First Tap',
+                icon: '👆',
+                description: 'Make your first tap',
+                condition: () => gameState.totalTaps >= 1
+            },
+            {
+                id: 'tap-master',
+                name: 'Tap Master',
+                icon: '⚡',
+                description: 'Reach 100 taps',
+                condition: () => gameState.totalTaps >= 100
+            },
+            {
+                id: 'millionaire',
+                name: 'Millionaire',
+                icon: '💰',
+                description: 'Earn $1.00',
+                condition: () => gameState.balance >= 1.00
+            },
+            {
+                id: 'tycoon',
+                name: 'Tycoon',
+                icon: '💎',
+                description: 'Earn $10.00',
+                condition: () => gameState.balance >= 10.00
+            },
+            {
+                id: 'collector',
+                name: 'Collector',
+                icon: '🏆',
+                description: 'Buy 3 upgrades',
+                condition: () => Object.keys(gameState.upgrades).length >= 3
+            },
+            {
+                id: 'speed-tapper',
+                name: 'Speed Tapper',
+                icon: '🚀',
+                description: 'Make 1000 taps',
+                condition: () => gameState.totalTaps >= 1000
+            }
+        ];
+
+        const tapButton = document.getElementById('tapButton');
+        const balanceDisplay = document.getElementById('balance');
+        const perTapDisplay = document.getElementById('perTap');
+        const totalTapsDisplay = document.getElementById('totalTaps');
+        const floatingNumbersContainer = document.getElementById('floatingNumbers');
+        const upgradesList = document.getElementById('upgradesList');
+        const achievementsList = document.getElementById('achievementsList');
+        const resetBtn = document.getElementById('resetBtn');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function loadGameState() {
+            const saved = localStorage.getItem('tapAndEarnState');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(gameState, loaded);
+            }
+        }
+
+        function saveGameState() {
+            localStorage.setItem('tapAndEarnState', JSON.stringify(gameState));
+        }
+
+        function updateDisplay() {
+            balanceDisplay.textContent = '$' + gameState.balance.toFixed(2);
+            perTapDisplay.textContent = '$' + gameState.perTap.toFixed(2);
+            totalTapsDisplay.textContent = gameState.totalTaps;
+            
+            document.getElementById('totalEarnings').textContent = '$' + gameState.balance.toFixed(2);
+            document.getElementById('statTotalTaps').textContent = gameState.totalTaps;
+            
+            if (gameState.totalTaps > 0) {
+                const average = gameState.balance / gameState.totalTaps;
+                document.getElementById('averagePerTap').textContent = '$' + average.toFixed(4);
+            }
+            
+            const sessionTime = Math.floor((Date.now() - gameState.sessionStartTime) / 1000);
+            document.getElementById('sessionTime').textContent = sessionTime + 's';
+            
+            if (sessionTime > 0) {
+                const tps = (gameState.totalTaps / sessionTime).toFixed(2);
+                document.getElementById('tapsPerSecond').textContent = tps;
+            }
+        }
+
+        function createFloatingNumber(event) {
+            const floatingNumber = document.createElement('div');
+            floatingNumber.className = 'floating-number';
+            floatingNumber.textContent = '+$' + gameState.perTap.toFixed(2);
+            floatingNumber.style.left = event.clientX + 'px';
+            floatingNumber.style.top = event.clientY + 'px';
+            
+            floatingNumbersContainer.appendChild(floatingNumber);
+            
+            setTimeout(() => {
+                floatingNumber.remove();
+            }, 2000);
+        }
+
+        tapButton.addEventListener('click', (event) => {
+            gameState.balance += gameState.perTap;
+            gameState.totalTaps += 1;
+            
+            createFloatingNumber(event);
+            updateDisplay();
+            saveGameState();
+            checkAchievements();
+            
+            tapButton.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                tapButton.style.transform = 'scale(1)';
+            }, 50);
+        });
+
+        function renderUpgrades() {
+            upgradesList.innerHTML = '';
+            
+            upgrades.forEach(upgrade => {
+                const isPurchased = gameState.upgrades[upgrade.id];
+                const card = document.createElement('div');
+                card.className = 'upgrade-card' + (isPurchased ? ' purchased' : '');
+                
+                const info = document.createElement('div');
+                info.className = 'upgrade-info';
+                info.innerHTML = `
+                    <h3>${upgrade.name}</h3>
+                    <p>${upgrade.description}</p>
+                `;
+                
+                const button = document.createElement('button');
+                button.className = 'upgrade-cost';
+                button.textContent = '$' + upgrade.cost.toFixed(2);
+                button.disabled = gameState.balance < upgrade.cost || isPurchased;
+                
+                button.addEventListener('click', () => {
+                    if (gameState.balance >= upgrade.cost && !isPurchased) {
+                        gameState.balance -= upgrade.cost;
+                        gameState.upgrades[upgrade.id] = true;
+                        upgrade.effect();
+                        saveGameState();
+                        updateDisplay();
+                        renderUpgrades();
+                        checkAchievements();
+                    }
+                });
+                
+                card.appendChild(info);
+                card.appendChild(button);
+                upgradesList.appendChild(card);
+            });
+        }
+
+        function renderAchievements() {
+            achievementsList.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const isUnlocked = gameState.achievements[achievement.id];
+                const card = document.createElement('div');
+                card.className = 'achievement-card' + (isUnlocked ? ' unlocked' : '');
+                card.innerHTML = `
+                    <div class="icon">${achievement.icon}</div>
+                    <h4>${achievement.name}</h4>
+                    <p>${achievement.description}</p>
+                `;
+                
+                achievementsList.appendChild(card);
+            });
+        }
+
+        function checkAchievements() {
+            achievements.forEach(achievement => {
+                if (!gameState.achievements[achievement.id] && achievement.condition()) {
+                    gameState.achievements[achievement.id] = true;
+                    showAchievementNotification(achievement);
+                    saveGameState();
+                }
+            });
+            
+            renderAchievements();
+        }
+
+        function showAchievementNotification(achievement) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+                color: white;
+                padding: 20px 30px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 1000;
+                animation: slideUp 0.5s ease-out;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            `;
+            notification.innerHTML = `
+                <div style="font-size: 1.5em; margin-bottom: 5px;">${achievement.icon}</div>
+                <div>Achievement Unlocked!</div>
+                <div style="font-size: 0.9em; opacity: 0.9;">${achievement.name}</div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.dataset.tab;
+                
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to reset the game? This cannot be undone!')) {
+                gameState.balance = 0;
+                gameState.perTap = 0.01;
+                gameState.totalTaps = 0;
+                gameState.sessionStartTime = Date.now();
+                gameState.achievements = {};
+                gameState.upgrades = {};
+                
+                saveGameState();
+                updateDisplay();
+                renderUpgrades();
+                renderAchievements();
+            }
+        });
+
+        setInterval(updateDisplay, 1000);
+
+        loadGameState();
+        updateDisplay();
+        renderUpgrades();
+        renderAchievements();
+    </script>
+</body>
+</html>
